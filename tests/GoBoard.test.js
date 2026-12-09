@@ -63,6 +63,21 @@ test('clear', () => {
   assert.deepEqual(board.signMap, Board.fromDimensions(9, 9).signMap)
 })
 
+test('clear should forget the ko', () => {
+  let board = new Board([
+    [0, 1, -1, 0],
+    [1, 0, 1, -1],
+    [0, 1, -1, 0],
+  ]).makeMove(-1, [1, 1])
+
+  assert.equal(board.analyzeMove(1, [2, 1]).ko, true)
+
+  board.clear()
+
+  assert.equal(board.analyzeMove(1, [2, 1]).ko, false)
+  assert.equal(board.makeMove(1, [2, 1], {preventKo: true}).get([2, 1]), 1)
+})
+
 describe('makeMove', () => {
   it('should not mutate board', () => {
     let board = Board.fromDimensions(19)

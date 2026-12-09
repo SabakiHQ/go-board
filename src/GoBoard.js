@@ -37,6 +37,8 @@ class GoBoard {
 
   clear() {
     this.signMap = this.signMap.map((row) => row.map((_) => 0))
+    this._koInfo = {sign: 0, vertex: [-1, -1]}
+
     return this
   }
 
