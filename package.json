@@ -5,7 +5,9 @@
   "main": "./src/main.js",
   "types": "./src/main.d.ts",
   "scripts": {
-    "test": "tap --allow-incomplete-coverage tests/*.test.js"
+    "test": "tap --allow-incomplete-coverage tests/*.test.js",
+    "format": "prettier \"**/*.{js,ts,md}\" --write",
+    "format-check": "prettier \"**/*.{js,ts,md}\" --check"
   },
   "repository": {
     "type": "git",
@@ -25,7 +27,14 @@
     "url": "https://github.com/SabakiHQ/go-board/issues"
   },
   "homepage": "https://github.com/SabakiHQ/go-board#readme",
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "bracketSpacing": false,
+    "proseWrap": "always"
+  },
   "devDependencies": {
+    "prettier": "^3.10.2",
     "tap": "^21.7.4"
   }
 }
