@@ -4,6 +4,9 @@
   "description": "A Go board data type",
   "main": "./src/main.js",
   "types": "./src/main.d.ts",
+  "files": [
+    "src"
+  ],
   "scripts": {
     "test": "node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"src/**\" \"tests/*.test.js\"",
     "format": "prettier \"**/*.{js,ts,md}\" --write",
