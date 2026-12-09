@@ -51,7 +51,10 @@ declare class GoBoard {
   diff(board: GoBoard): GoBoard.Vertex[] | null
   stringifyVertex(vertex: GoBoard.Vertex): string
   parseVertex(coord: string): GoBoard.Vertex
-  getHandicapPlacement(count: number): GoBoard.Vertex[]
+  getHandicapPlacement(
+    count: number,
+    options?: {tygem?: boolean},
+  ): GoBoard.Vertex[]
 }
 
 declare namespace GoBoard {
