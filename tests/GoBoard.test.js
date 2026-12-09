@@ -727,6 +727,16 @@ test('stringifyVertex', () => {
   assert.equal(data.board.stringifyVertex([0, 19]), '')
 })
 
+test('stringifyVertex should return an empty string where there is no letter', () => {
+  let board = Board.fromDimensions(30)
+
+  assert.equal(board.stringifyVertex([24, 0]), 'Z30')
+  assert.equal(board.stringifyVertex([25, 0]), '')
+  assert.equal(board.stringifyVertex([29, 29]), '')
+  assert.equal(board.stringifyVertex([3.5, 3]), '')
+  assert.equal(board.stringifyVertex([3, 3.5]), '')
+})
+
 test('parseVertex', () => {
   assert.deepEqual(data.board.parseVertex('d16'), [3, 3])
   assert.deepEqual(data.board.parseVertex('R5'), [16, 14])

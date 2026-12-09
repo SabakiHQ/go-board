@@ -286,8 +286,10 @@ class GoBoard {
   }
 
   stringifyVertex(vertex) {
-    if (!this.has(vertex)) return ''
-    return alpha[vertex[0]] + (this.height - vertex[1])
+    let [x, y] = vertex
+    if (!this.has(vertex) || alpha[x] == null || !Number.isInteger(y)) return ''
+
+    return alpha[x] + (this.height - y)
   }
 
   parseVertex(coord) {
