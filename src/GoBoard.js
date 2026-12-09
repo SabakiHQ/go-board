@@ -112,6 +112,8 @@ class GoBoard {
 
   analyzeMove(sign, vertex) {
     let pass = sign === 0 || !this.has(vertex)
+    if (!pass) sign = sign > 0 ? 1 : -1
+
     let overwrite = !pass && !!this.get(vertex)
     let ko =
       !pass &&

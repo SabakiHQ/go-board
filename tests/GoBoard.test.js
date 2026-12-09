@@ -383,6 +383,39 @@ describe('analyzeMove', () => {
       ko: true,
     })
   })
+
+  it('should treat any positive or negative sign like 1 or -1', () => {
+    let board = Board.fromDimensions(19)
+    let black = [
+      [0, 1],
+      [1, 0],
+      [1, 2],
+      [2, 1],
+    ]
+    let white = [
+      [2, 0],
+      [2, 2],
+      [3, 1],
+    ]
+
+    black.forEach((x) => board.set(x, 1))
+    white.forEach((x) => board.set(x, -1))
+
+    let move = board.makeMove(-1, [1, 1])
+
+    assert.equal(board.analyzeMove(-2, [1, 1]).capturing, true)
+    assert.deepEqual(move.analyzeMove(3, [2, 1]), move.analyzeMove(1, [2, 1]))
+    assert.equal(move.analyzeMove(3, [2, 1]).ko, true)
+
+    let eye = new Board([
+      [0, 1, 0],
+      [1, 0, 1],
+      [0, 1, 0],
+    ])
+
+    assert.equal(eye.analyzeMove(-0.5, [1, 1]).suicide, true)
+    assert.equal(eye.analyzeMove(0.5, [1, 1]).suicide, false)
+  })
 })
 
 test('isSquare', () => {
