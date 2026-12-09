@@ -293,10 +293,11 @@ class GoBoard {
   }
 
   parseVertex(coord) {
-    if (coord.length < 2) return [-1, -1]
+    let match = coord.trim().match(/^([a-z])(\d+)$/i)
+    if (match == null) return [-1, -1]
 
-    let x = alpha.indexOf(coord[0].toUpperCase())
-    let y = this.height - +coord.slice(1)
+    let x = alpha.indexOf(match[1].toUpperCase())
+    let y = this.height - +match[2]
     let v = [x, y]
 
     return this.has(v) ? v : [-1, -1]

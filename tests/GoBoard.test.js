@@ -746,6 +746,38 @@ test('parseVertex', () => {
   assert.deepEqual(data.board.parseVertex(''), [-1, -1])
 })
 
+test('parseVertex should only accept a letter followed by a number', () => {
+  let board = data.board
+
+  for (let coord of [
+    'A1.5',
+    'A1e1',
+    'A 5',
+    'A+5',
+    'A-5',
+    'A0x5',
+    'AA5',
+    'I5',
+    'A0',
+    'A20',
+    'A',
+    '5',
+    '',
+    'pass',
+  ]) {
+    assert.deepEqual(board.parseVertex(coord), [-1, -1], coord)
+  }
+
+  assert.deepEqual(board.parseVertex('A05'), [0, 14])
+  assert.deepEqual(board.parseVertex(' t19\r\n'), [18, 0])
+
+  for (let x = 0; x < board.width; x++) {
+    for (let y = 0; y < board.height; y++) {
+      assert.deepEqual(board.parseVertex(board.stringifyVertex([x, y])), [x, y])
+    }
+  }
+})
+
 describe('getHandicapPlacement', () => {
   it('should return empty array for small boards', () => {
     assert.deepEqual(Board.fromDimensions(6, 19).getHandicapPlacement(9), [])
