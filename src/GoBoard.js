@@ -114,7 +114,9 @@ class GoBoard {
     let pass = sign === 0 || !this.has(vertex)
     let overwrite = !pass && !!this.get(vertex)
     let ko =
-      this._koInfo.sign === sign && vertexEquals(this._koInfo.vertex, vertex)
+      !pass &&
+      this._koInfo.sign === sign &&
+      vertexEquals(this._koInfo.vertex, vertex)
 
     let originalSign = this.get(vertex)
     this.set(vertex, sign)

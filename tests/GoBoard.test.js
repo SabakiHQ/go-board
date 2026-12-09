@@ -266,6 +266,17 @@ describe('analyzeMove', () => {
       suicide: false,
       ko: false,
     })
+
+    // [-1, -1] is how a pass is usually written
+    for (let sign of [-1, 0, 1]) {
+      assert.deepEqual(board.analyzeMove(sign, [-1, -1]), {
+        pass: true,
+        overwrite: false,
+        capturing: false,
+        suicide: false,
+        ko: false,
+      })
+    }
   })
 
   it('should detect overwrites', () => {
