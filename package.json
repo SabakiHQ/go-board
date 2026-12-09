@@ -5,7 +5,7 @@
   "main": "./src/main.js",
   "types": "./src/main.d.ts",
   "scripts": {
-    "test": "tap --allow-incomplete-coverage tests/*.test.js",
+    "test": "node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"src/**\" \"tests/*.test.js\"",
     "format": "prettier \"**/*.{js,ts,md}\" --write",
     "format-check": "prettier \"**/*.{js,ts,md}\" --check"
   },
@@ -34,7 +34,6 @@
     "proseWrap": "always"
   },
   "devDependencies": {
-    "prettier": "^3.10.2",
-    "tap": "^21.7.4"
+    "prettier": "^3.10.2"
   }
 }
