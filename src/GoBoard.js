@@ -120,17 +120,14 @@ class GoBoard {
       this._koInfo.sign === sign &&
       vertexEquals(this._koInfo.vertex, vertex)
 
-    let originalSign = this.get(vertex)
-    this.set(vertex, sign)
+    let move = this.clone().set(vertex, sign)
 
     let capturing =
       !pass &&
-      this.getNeighbors(vertex).some(
-        (n) => this.get(n) === -sign && !this.hasLiberties(n),
-      )
-    let suicide = !pass && !capturing && !this.hasLiberties(vertex)
-
-    this.set(vertex, originalSign)
+      move
+        .getNeighbors(vertex)
+        .some((n) => move.get(n) === -sign && !move.hasLiberties(n))
+    let suicide = !pass && !capturing && !move.hasLiberties(vertex)
 
     return {pass, overwrite, capturing, suicide, ko}
   }

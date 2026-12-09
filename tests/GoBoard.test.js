@@ -416,6 +416,27 @@ describe('analyzeMove', () => {
     assert.equal(eye.analyzeMove(-0.5, [1, 1]).suicide, true)
     assert.equal(eye.analyzeMove(0.5, [1, 1]).suicide, false)
   })
+
+  it('should not write to the board', () => {
+    let signMap = [
+      [0, -1, 0],
+      [-1, 0, -1],
+      [0, -1, 0],
+    ].map((row) => Object.freeze(row))
+    let board = new Board(Object.freeze(signMap))
+
+    assert.deepEqual(board.analyzeMove(1, [1, 1]), {
+      pass: false,
+      overwrite: false,
+      capturing: false,
+      suicide: true,
+      ko: false,
+    })
+
+    assert.equal(board.analyzeMove(-1, [1, 1]).suicide, false)
+    assert.equal(board.analyzeMove(1, [0, 0]).suicide, true)
+    assert.equal(board.analyzeMove(1, [1, 0]).overwrite, true)
+  })
 })
 
 test('isSquare', () => {
