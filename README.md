@@ -40,6 +40,39 @@ let board = new Board([
 let move = board.makeMove(1, [9, 4])
 ```
 
+The package comes with type definitions. In TypeScript, write
+`import Board = require('@sabaki/go-board')`, or
+`import Board from '@sabaki/go-board'` if your project is an ES module or uses
+`esModuleInterop`. The types `Vertex`, `Sign` and `SignMap` can be imported by
+name.
+
+## Scoring
+
+A board only knows where the stones are; which of them are dead and who owns
+which point is a question for the players or for an engine. For a rough
+automatic count, [`@sabaki/deadstones`](https://github.com/SabakiHQ/deadstones)
+can guess the dead stones and
+[`@sabaki/influence`](https://github.com/SabakiHQ/influence) can tell the areas
+apart:
+
+```js
+const deadstones = require('@sabaki/deadstones')
+const influence = require('@sabaki/influence')
+
+async function getAreaScore(board) {
+  // Take the stones that are dead off the board
+  let dead = await deadstones.guess(board.signMap, {finished: true})
+  let finished = board.clone()
+  for (let vertex of dead) finished.set(vertex, 0)
+
+  // 1 where a point is Black's stone or territory, -1 for White's
+  let areaMap = influence.areaMap(finished.signMap)
+  let count = (sign) => areaMap.flat().filter((x) => x === sign).length
+
+  return count(1) - count(-1)
+}
+```
+
 ## API
 
 ### Sign Map
@@ -86,7 +119,8 @@ denotes the upper left position of the board.
 - `height` `<Integer>` _(optional)_ - Default: `width`
 
 Returns a new `Board` instance with a [sign map](#sign-map) of the given
-dimensions that is filled with `0`.
+dimensions that is filled with `0`. Throws a `RangeError` if a dimension is not
+a non-negative integer.
 
 #### Properties
 
@@ -108,7 +142,7 @@ dimensions that is filled with `0`.
 
 - `vertex` [`<Vertex>`](#vertex)
 
-Returns the sign at the given `vertex`.
+Returns the sign at the given `vertex`, or `null` if it is not on the board.
 
 ##### `board.set(vertex, sign)`
 
@@ -127,12 +161,14 @@ board.
 
 ##### `board.clear()`
 
-Sets the sign of all vertices to `0`. This function mutates the board and
-returns `this` to enable chaining.
+Sets the sign of all vertices to `0` and forgets about a ko. The capture counts
+stay as they are. This function mutates the board and returns `this` to enable
+chaining.
 
 ##### `board.makeMove(sign, vertex[, options])`
 
-- `sign` `<Integer>` - One of `-1`, `0`, or `1`
+- `sign` `<Integer>` - One of `-1`, `0`, or `1`; any other positive number
+  counts as `1` and any other negative number as `-1`
 - `vertex` [`<Vertex>`](#vertex)
 - `options` `<Object>` _(optional)_
   - `preventOverwrite` `<Boolean>` - Default: `false`
@@ -153,7 +189,8 @@ If `preventSuicide` is set to `true`, this function will throw an error if the
 attempted move is a suicide.
 
 If `preventKo` is set to `true`, this function will throw an error if the
-attempted move repeats the position that led to `board`.
+attempted move repeats the position that led to `board`. A pass in between does
+not change that, since it is equivalent to [`clone()`](#boardclone).
 
 ##### `board.analyzeMove(sign, vertex)`
 
@@ -229,7 +266,8 @@ between the given vertices.
 
 Returns an array of [vertices](#vertex) on the board that are exactly
 [Manhattan distance](https://en.wikipedia.org/wiki/Taxicab_geometry) `1` away
-from the given `vertex`.
+from the given `vertex`. If `vertex` is not on the board itself, the array is
+empty.
 
 ##### `board.getConnectedComponent(vertex, predicate)`
 
@@ -243,7 +281,8 @@ from the given `vertex`.
 ```
 
 Returns a list of [vertices](#vertex) that fulfill `predicate` and connect to
-`vertex` through a string of vertices that all fulfill `predicate`.
+`vertex` through a string of vertices that all fulfill `predicate`. The list
+starts with `vertex` itself, whether it fulfills `predicate` or not.
 
 ##### `board.getChain(vertex)`
 
@@ -291,8 +330,10 @@ will return `null`.
 
 - `vertex` [`<Vertex>`](#vertex)
 
-Returns a string that represents the given `vertex`. If `vertex` is invalid or
-not on the board, an empty string will be returned.
+Returns a string that represents the given `vertex`, such as `'D16'`. Columns
+are named `A` to `Z` without `I`, rows are counted from the bottom. If `vertex`
+is invalid, not on the board or beyond the 25th column, an empty string will be
+returned.
 
 ##### `board.parseVertex(coord)`
 
@@ -301,9 +342,12 @@ not on the board, an empty string will be returned.
 Returns a [vertex](#vertex) that the given `coord` represents. If `coord` is
 invalid or not on the board, `[-1, -1]` will be returned.
 
-##### `board.getHandicapPlacement(count)`
+##### `board.getHandicapPlacement(count[, options])`
 
 - `count` `<Integer>`
+- `options` `<Object>` _(optional)_
+  - `tygem` `<Boolean>` - Default: `false`
 
 Returns a list of [vertices](#vertex) that represent the positions of black
-handicap stones.
+handicap stones. If `tygem` is set to `true`, the third stone goes to the upper
+left instead of the lower right, like on Tygem.
