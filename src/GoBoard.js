@@ -353,6 +353,10 @@ class GoBoard {
 GoBoard.fromDimensions = (width, height = null) => {
   if (height == null) height = width
 
+  if (![width, height].every((x) => Number.isInteger(x) && x >= 0)) {
+    throw new RangeError('Board dimensions have to be non-negative integers')
+  }
+
   let signMap = [...Array(height)].map((_) => Array(width).fill(0))
 
   return new GoBoard(signMap)

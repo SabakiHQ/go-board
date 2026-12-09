@@ -58,6 +58,35 @@ test('fromDimensions', () => {
   assert.equal(board.height, 4)
 })
 
+test('fromDimensions should use the width as the default height', () => {
+  let board = Board.fromDimensions(7)
+
+  assert.equal(board.width, 7)
+  assert.equal(board.height, 7)
+  assert.equal(board.isEmpty(), true)
+  assert.equal(Board.fromDimensions(0).height, 0)
+})
+
+test('fromDimensions should reject dimensions that are not whole numbers', () => {
+  for (let args of [
+    ['19'],
+    [19, '9'],
+    [19.5],
+    [19, 9.5],
+    [-5],
+    [9, -1],
+    [NaN],
+    [Infinity],
+    [],
+  ]) {
+    assert.throws(
+      () => Board.fromDimensions(...args),
+      RangeError,
+      JSON.stringify(args),
+    )
+  }
+})
+
 describe('has', () => {
   it('should return true when vertex is on board', () => {
     let board = Board.fromDimensions(19)
