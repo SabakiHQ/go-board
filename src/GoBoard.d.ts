@@ -6,7 +6,7 @@ declare class GoBoard {
   height: number
   width: number
 
-  get(vertex: GoBoard.Vertex): number | null
+  get(vertex: GoBoard.Vertex): GoBoard.Sign | null
   set(vertex: GoBoard.Vertex, sign: GoBoard.Sign): GoBoard
   has(vertex: GoBoard.Vertex): boolean
   clear(): GoBoard

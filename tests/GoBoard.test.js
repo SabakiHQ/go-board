@@ -31,6 +31,26 @@ test('constructor', () => {
   )
 })
 
+test('get should return null for a vertex that is not on the board', () => {
+  let board = Board.fromDimensions(9).set([0, 0], 1).set([8, 8], -1)
+
+  assert.equal(board.get([0, 0]), 1)
+  assert.equal(board.get([8, 8]), -1)
+  assert.equal(board.get([4, 4]), 0)
+
+  for (let vertex of [
+    [-1, 0],
+    [9, 0],
+    [0, -1],
+    [0, 9],
+    [-1, -1],
+    [0.5, 0],
+    [0, 0.5],
+  ]) {
+    assert.equal(board.get(vertex), null, JSON.stringify(vertex))
+  }
+})
+
 test('fromDimensions', () => {
   let board = Board.fromDimensions(5, 4)
 

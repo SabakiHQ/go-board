@@ -20,7 +20,10 @@ class GoBoard {
   }
 
   get([x, y]) {
-    return this.signMap[y] != null ? this.signMap[y][x] : null
+    let row = this.signMap[y]
+    let sign = row != null ? row[x] : null
+
+    return sign != null ? sign : null
   }
 
   set([x, y], sign) {
