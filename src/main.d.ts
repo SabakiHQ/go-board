@@ -1,4 +1,3 @@
-import GoBoard, {Vertex, Sign, SignMap} from './GoBoard'
+import GoBoard = require('./GoBoard')
 
-export {Vertex, Sign, SignMap}
-export default GoBoard
+export = GoBoard

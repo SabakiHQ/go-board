@@ -1,22 +1,18 @@
-export type Vertex = [number, number]
-export type Sign = 0 | -1 | 1
-export type SignMap = Sign[][]
-
 declare class GoBoard {
-  constructor(signMap?: SignMap)
+  constructor(signMap?: GoBoard.SignMap)
   static fromDimensions(width: number, height?: number): GoBoard
 
-  signMap: SignMap
+  signMap: GoBoard.SignMap
   height: number
   width: number
 
-  get(vertex: Vertex): number | null
-  set(vertex: Vertex, sign: Sign): GoBoard
-  has(vertex: Vertex): boolean
+  get(vertex: GoBoard.Vertex): GoBoard.Sign | null
+  set(vertex: GoBoard.Vertex, sign: GoBoard.Sign): GoBoard
+  has(vertex: GoBoard.Vertex): boolean
   clear(): GoBoard
   makeMove(
-    sign: Sign,
-    vertex: Vertex,
+    sign: GoBoard.Sign,
+    vertex: GoBoard.Vertex,
     options?: {
       preventSuicide?: boolean
       preventOverwrite?: boolean
@@ -24,8 +20,8 @@ declare class GoBoard {
     },
   ): GoBoard
   analyzeMove(
-    sign: Sign,
-    vertex: Vertex,
+    sign: GoBoard.Sign,
+    vertex: GoBoard.Vertex,
   ): {
     pass: boolean
     overwrite: boolean
@@ -33,29 +29,38 @@ declare class GoBoard {
     suicide: boolean
     ko: boolean
   }
-  getCaptures(sign: Sign): number
+  getCaptures(sign: GoBoard.Sign): number
   setCaptures(
-    sign: Sign,
+    sign: GoBoard.Sign,
     mutator: number | ((prevCaptures: number) => number),
   ): GoBoard
   isSquare(): boolean
   isEmpty(): boolean
   isValid(): boolean
-  getDistance(vertex1: Vertex, vertex2: Vertex): number
-  getNeighbors(vertex: Vertex): Vertex[]
+  getDistance(vertex1: GoBoard.Vertex, vertex2: GoBoard.Vertex): number
+  getNeighbors(vertex: GoBoard.Vertex): GoBoard.Vertex[]
   getConnectedComponent(
-    vertex: Vertex,
-    predicate: (vertex: Vertex) => boolean,
-  ): Vertex[]
-  getChain(vertex: Vertex): Vertex[]
-  getRelatedChains(vertex: Vertex): Vertex[]
-  getLiberties(vertex: Vertex): Vertex[]
-  hasLiberties(vertex: Vertex): boolean
+    vertex: GoBoard.Vertex,
+    predicate: (vertex: GoBoard.Vertex) => boolean,
+  ): GoBoard.Vertex[]
+  getChain(vertex: GoBoard.Vertex): GoBoard.Vertex[]
+  getRelatedChains(vertex: GoBoard.Vertex): GoBoard.Vertex[]
+  getLiberties(vertex: GoBoard.Vertex): GoBoard.Vertex[]
+  hasLiberties(vertex: GoBoard.Vertex): boolean
   clone(): GoBoard
-  diff(board: GoBoard): Vertex[] | null
-  stringifyVertex(vertex: Vertex): string
-  parseVertex(coord: string): Vertex
-  getHandicapPlacement(count: number): Vertex[]
+  diff(board: GoBoard): GoBoard.Vertex[] | null
+  stringifyVertex(vertex: GoBoard.Vertex): string
+  parseVertex(coord: string): GoBoard.Vertex
+  getHandicapPlacement(
+    count: number,
+    options?: {tygem?: boolean},
+  ): GoBoard.Vertex[]
 }
 
-export default GoBoard
+declare namespace GoBoard {
+  type Vertex = [number, number]
+  type Sign = 0 | -1 | 1
+  type SignMap = Sign[][]
+}
+
+export = GoBoard

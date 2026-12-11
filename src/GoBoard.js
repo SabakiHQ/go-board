@@ -20,7 +20,10 @@ class GoBoard {
   }
 
   get([x, y]) {
-    return this.signMap[y] != null ? this.signMap[y][x] : null
+    let row = this.signMap[y]
+    let sign = row != null ? row[x] : null
+
+    return sign != null ? sign : null
   }
 
   set([x, y], sign) {
@@ -37,6 +40,8 @@ class GoBoard {
 
   clear() {
     this.signMap = this.signMap.map((row) => row.map((_) => 0))
+    this._koInfo = {sign: 0, vertex: [-1, -1]}
+
     return this
   }
 
@@ -112,21 +117,22 @@ class GoBoard {
 
   analyzeMove(sign, vertex) {
     let pass = sign === 0 || !this.has(vertex)
+    if (!pass) sign = sign > 0 ? 1 : -1
+
     let overwrite = !pass && !!this.get(vertex)
     let ko =
-      this._koInfo.sign === sign && vertexEquals(this._koInfo.vertex, vertex)
+      !pass &&
+      this._koInfo.sign === sign &&
+      vertexEquals(this._koInfo.vertex, vertex)
 
-    let originalSign = this.get(vertex)
-    this.set(vertex, sign)
+    let move = this.clone().set(vertex, sign)
 
     let capturing =
       !pass &&
-      this.getNeighbors(vertex).some(
-        (n) => this.get(n) === -sign && !this.hasLiberties(n),
-      )
-    let suicide = !pass && !capturing && !this.hasLiberties(vertex)
-
-    this.set(vertex, originalSign)
+      move
+        .getNeighbors(vertex)
+        .some((n) => move.get(n) === -sign && !move.hasLiberties(n))
+    let suicide = !pass && !capturing && !move.hasLiberties(vertex)
 
     return {pass, overwrite, capturing, suicide, ko}
   }
@@ -285,15 +291,18 @@ class GoBoard {
   }
 
   stringifyVertex(vertex) {
-    if (!this.has(vertex)) return ''
-    return alpha[vertex[0]] + (this.height - vertex[1])
+    let [x, y] = vertex
+    if (!this.has(vertex) || alpha[x] == null || !Number.isInteger(y)) return ''
+
+    return alpha[x] + (this.height - y)
   }
 
   parseVertex(coord) {
-    if (coord.length < 2) return [-1, -1]
+    let match = coord.trim().match(/^([a-z])(\d+)$/i)
+    if (match == null) return [-1, -1]
 
-    let x = alpha.indexOf(coord[0].toUpperCase())
-    let y = this.height - +coord.slice(1)
+    let x = alpha.indexOf(match[1].toUpperCase())
+    let y = this.height - +match[2]
     let v = [x, y]
 
     return this.has(v) ? v : [-1, -1]
@@ -343,6 +352,10 @@ class GoBoard {
 
 GoBoard.fromDimensions = (width, height = null) => {
   if (height == null) height = width
+
+  if (![width, height].every((x) => Number.isInteger(x) && x >= 0)) {
+    throw new RangeError('Board dimensions have to be non-negative integers')
+  }
 
   let signMap = [...Array(height)].map((_) => Array(width).fill(0))
 

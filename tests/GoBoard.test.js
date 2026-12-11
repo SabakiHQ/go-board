@@ -31,11 +31,60 @@ test('constructor', () => {
   )
 })
 
+test('get should return null for a vertex that is not on the board', () => {
+  let board = Board.fromDimensions(9).set([0, 0], 1).set([8, 8], -1)
+
+  assert.equal(board.get([0, 0]), 1)
+  assert.equal(board.get([8, 8]), -1)
+  assert.equal(board.get([4, 4]), 0)
+
+  for (let vertex of [
+    [-1, 0],
+    [9, 0],
+    [0, -1],
+    [0, 9],
+    [-1, -1],
+    [0.5, 0],
+    [0, 0.5],
+  ]) {
+    assert.equal(board.get(vertex), null, JSON.stringify(vertex))
+  }
+})
+
 test('fromDimensions', () => {
   let board = Board.fromDimensions(5, 4)
 
   assert.equal(board.width, 5)
   assert.equal(board.height, 4)
+})
+
+test('fromDimensions should use the width as the default height', () => {
+  let board = Board.fromDimensions(7)
+
+  assert.equal(board.width, 7)
+  assert.equal(board.height, 7)
+  assert.equal(board.isEmpty(), true)
+  assert.equal(Board.fromDimensions(0).height, 0)
+})
+
+test('fromDimensions should reject dimensions that are not whole numbers', () => {
+  for (let args of [
+    ['19'],
+    [19, '9'],
+    [19.5],
+    [19, 9.5],
+    [-5],
+    [9, -1],
+    [NaN],
+    [Infinity],
+    [],
+  ]) {
+    assert.throws(
+      () => Board.fromDimensions(...args),
+      {name: 'RangeError', message: /non-negative integers/},
+      JSON.stringify(args),
+    )
+  }
 })
 
 describe('has', () => {
@@ -63,6 +112,21 @@ test('clear', () => {
   assert.deepEqual(board.signMap, Board.fromDimensions(9, 9).signMap)
 })
 
+test('clear should forget the ko', () => {
+  let board = new Board([
+    [0, 1, -1, 0],
+    [1, 0, 1, -1],
+    [0, 1, -1, 0],
+  ]).makeMove(-1, [1, 1])
+
+  assert.equal(board.analyzeMove(1, [2, 1]).ko, true)
+
+  board.clear()
+
+  assert.equal(board.analyzeMove(1, [2, 1]).ko, false)
+  assert.equal(board.makeMove(1, [2, 1], {preventKo: true}).get([2, 1]), 1)
+})
+
 describe('makeMove', () => {
   it('should not mutate board', () => {
     let board = Board.fromDimensions(19)
@@ -77,6 +141,13 @@ describe('makeMove', () => {
     board.set([5, 5], 1)
 
     assert.deepEqual(board.signMap, move.signMap)
+  })
+
+  it('should take any positive number for black and any negative one for white', () => {
+    let board = Board.fromDimensions(3)
+
+    assert.equal(board.makeMove(3, [0, 0]).get([0, 0]), 1)
+    assert.equal(board.makeMove(-0.5, [0, 0]).get([0, 0]), -1)
   })
 
   it('should remove captured stones', () => {
@@ -266,6 +337,17 @@ describe('analyzeMove', () => {
       suicide: false,
       ko: false,
     })
+
+    // [-1, -1] is how a pass is usually written
+    for (let sign of [-1, 0, 1]) {
+      assert.deepEqual(board.analyzeMove(sign, [-1, -1]), {
+        pass: true,
+        overwrite: false,
+        capturing: false,
+        suicide: false,
+        ko: false,
+      })
+    }
   })
 
   it('should detect overwrites', () => {
@@ -280,6 +362,8 @@ describe('analyzeMove', () => {
       suicide: false,
       ko: false,
     })
+
+    assert.equal(board.analyzeMove(0, [5, 5]).overwrite, false)
 
     analysis = board.analyzeMove(1, [5, 6])
 
@@ -372,6 +456,60 @@ describe('analyzeMove', () => {
       ko: true,
     })
   })
+
+  it('should treat any positive or negative sign like 1 or -1', () => {
+    let board = Board.fromDimensions(19)
+    let black = [
+      [0, 1],
+      [1, 0],
+      [1, 2],
+      [2, 1],
+    ]
+    let white = [
+      [2, 0],
+      [2, 2],
+      [3, 1],
+    ]
+
+    black.forEach((x) => board.set(x, 1))
+    white.forEach((x) => board.set(x, -1))
+
+    let move = board.makeMove(-1, [1, 1])
+
+    assert.equal(board.analyzeMove(-2, [1, 1]).capturing, true)
+    assert.deepEqual(move.analyzeMove(3, [2, 1]), move.analyzeMove(1, [2, 1]))
+    assert.equal(move.analyzeMove(3, [2, 1]).ko, true)
+
+    let eye = new Board([
+      [0, 1, 0],
+      [1, 0, 1],
+      [0, 1, 0],
+    ])
+
+    assert.equal(eye.analyzeMove(-0.5, [1, 1]).suicide, true)
+    assert.equal(eye.analyzeMove(0.5, [1, 1]).suicide, false)
+  })
+
+  it('should not write to the board', () => {
+    let signMap = [
+      [0, -1, 0],
+      [-1, 0, -1],
+      [0, -1, 0],
+    ].map((row) => Object.freeze(row))
+    let board = new Board(Object.freeze(signMap))
+
+    assert.deepEqual(board.analyzeMove(1, [1, 1]), {
+      pass: false,
+      overwrite: false,
+      capturing: false,
+      suicide: true,
+      ko: false,
+    })
+
+    assert.equal(board.analyzeMove(-1, [1, 1]).suicide, false)
+    assert.equal(board.analyzeMove(1, [0, 0]).suicide, true)
+    assert.equal(board.analyzeMove(1, [1, 0]).overwrite, true)
+  })
 })
 
 test('isSquare', () => {
@@ -462,6 +600,9 @@ describe('getNeighbors', () => {
   it('should return empty list for vertices not on board', () => {
     let board = Board.fromDimensions(19)
     assert.deepEqual(board.getNeighbors([-1, -1]), [])
+    // Even if the vertex is next to the board
+    assert.deepEqual(board.getNeighbors([-1, 0]), [])
+    assert.deepEqual(board.getNeighbors([5, board.height]), [])
   })
 })
 
@@ -638,6 +779,49 @@ test('clone', () => {
   assert.deepEqual(board.signMap, clone.signMap)
 })
 
+test('clone should carry the captures and the ko, and be independent', () => {
+  let board = new Board([
+    [0, 1, -1, 0],
+    [1, 0, 1, -1],
+    [0, 1, -1, 0],
+  ])
+    .makeMove(-1, [1, 1])
+    .setCaptures(1, 3)
+  let clone = board.clone()
+
+  assert.equal(clone.getCaptures(-1), 1)
+  assert.equal(clone.getCaptures(1), 3)
+  assert.equal(clone.analyzeMove(1, [2, 1]).ko, true)
+
+  clone.setCaptures(-1, (x) => x + 4).set([3, 0], 1)
+
+  assert.equal(clone.getCaptures(-1), 5)
+  assert.equal(board.getCaptures(-1), 1)
+  assert.equal(board.get([3, 0]), 0)
+})
+
+test('getCaptures and setCaptures should ignore signs that are no player', () => {
+  let board = Board.fromDimensions(3)
+
+  assert.equal(board.getCaptures(0), null)
+  assert.equal(board.setCaptures(0, 5), board)
+  assert.equal(board.getCaptures(1), 0)
+  assert.equal(board.getCaptures(-1), 0)
+})
+
+test('a board without points', () => {
+  let board = new Board()
+
+  assert.equal(board.width, 0)
+  assert.equal(board.height, 0)
+  assert.equal(board.isEmpty(), true)
+  assert.equal(board.isValid(), true)
+  assert.equal(board.has([0, 0]), false)
+  assert.deepEqual(board.getNeighbors([0, 0]), [])
+  assert.deepEqual(board.getHandicapPlacement(9), [])
+  assert.deepEqual(board.makeMove(1, [0, 0]).signMap, [])
+})
+
 test('diff', () => {
   let board1 = Board.fromDimensions(9, 9)
   let board2 = board1.makeMove(1, [3, 3]).set([4, 4], 1).set([3, 4], 1)
@@ -662,6 +846,16 @@ test('stringifyVertex', () => {
   assert.equal(data.board.stringifyVertex([0, 19]), '')
 })
 
+test('stringifyVertex should return an empty string where there is no letter', () => {
+  let board = Board.fromDimensions(30)
+
+  assert.equal(board.stringifyVertex([24, 0]), 'Z30')
+  assert.equal(board.stringifyVertex([25, 0]), '')
+  assert.equal(board.stringifyVertex([29, 29]), '')
+  assert.equal(board.stringifyVertex([3.5, 3]), '')
+  assert.equal(board.stringifyVertex([3, 3.5]), '')
+})
+
 test('parseVertex', () => {
   assert.deepEqual(data.board.parseVertex('d16'), [3, 3])
   assert.deepEqual(data.board.parseVertex('R5'), [16, 14])
@@ -671,7 +865,91 @@ test('parseVertex', () => {
   assert.deepEqual(data.board.parseVertex(''), [-1, -1])
 })
 
+test('parseVertex should only accept a letter followed by a number', () => {
+  let board = data.board
+
+  for (let coord of [
+    'A1.5',
+    'A1e1',
+    'A 5',
+    'A+5',
+    'A-5',
+    'A0x5',
+    'AA5',
+    'I5',
+    'A0',
+    'A20',
+    'A',
+    '5',
+    '',
+    'pass',
+  ]) {
+    assert.deepEqual(board.parseVertex(coord), [-1, -1], coord)
+  }
+
+  assert.deepEqual(board.parseVertex('A05'), [0, 14])
+  assert.deepEqual(board.parseVertex(' t19\r\n'), [18, 0])
+
+  for (let x = 0; x < board.width; x++) {
+    for (let y = 0; y < board.height; y++) {
+      assert.deepEqual(board.parseVertex(board.stringifyVertex([x, y])), [x, y])
+    }
+  }
+})
+
 describe('getHandicapPlacement', () => {
+  let names = (board, vertices) =>
+    vertices.map((v) => board.stringifyVertex(v)).join(' ')
+
+  it('should place the stones of a 19x19 board in the usual order', () => {
+    let board = Board.fromDimensions(19)
+    let expected = [
+      '',
+      '',
+      'D4 Q16',
+      'D4 Q16 Q4',
+      'D4 Q16 Q4 D16',
+      'D4 Q16 Q4 D16 K10',
+      'D4 Q16 Q4 D16 D10 Q10',
+      'D4 Q16 Q4 D16 D10 Q10 K10',
+      'D4 Q16 Q4 D16 D10 Q10 K16 K4',
+      'D4 Q16 Q4 D16 D10 Q10 K16 K4 K10',
+      'D4 Q16 Q4 D16 D10 Q10 K16 K4 K10',
+    ]
+
+    for (let count = 0; count < expected.length; count++) {
+      assert.equal(
+        names(board, board.getHandicapPlacement(count)),
+        expected[count],
+      )
+    }
+  })
+
+  it('should swap the third and the fourth stone for tygem', () => {
+    let board = Board.fromDimensions(19)
+    let placement = (count) =>
+      names(board, board.getHandicapPlacement(count, {tygem: true}))
+
+    assert.equal(placement(2), 'D4 Q16')
+    assert.equal(placement(3), 'D4 Q16 D16')
+    assert.equal(placement(4), 'D4 Q16 D16 Q4')
+    assert.equal(placement(9), 'D4 Q16 D16 Q4 D10 Q10 K16 K4 K10')
+  })
+
+  it('should use the star points of other board sizes', () => {
+    let place = (width, height) => {
+      let board = Board.fromDimensions(width, height)
+      return names(board, board.getHandicapPlacement(9))
+    }
+
+    assert.equal(place(13, 13), 'D4 K10 K4 D10 D7 K7 G10 G4 G7')
+    assert.equal(place(9, 9), 'C3 G7 G3 C7 C5 G5 E7 E3 E5')
+    assert.equal(place(7, 7), 'C3 E5 E3 C5')
+    assert.equal(place(9, 7), 'C3 G5 G3 C5 E5 E3')
+    assert.equal(place(8, 9), 'C3 F7 F3 C7 C5 F5')
+    assert.equal(place(13, 9), 'D3 K7 K3 D7 D5 K5 G7 G3 G5')
+  })
+
   it('should return empty array for small boards', () => {
     assert.deepEqual(Board.fromDimensions(6, 19).getHandicapPlacement(9), [])
     assert.deepEqual(Board.fromDimensions(6, 6).getHandicapPlacement(9), [])
