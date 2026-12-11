@@ -1,6 +1,6 @@
 {
   "name": "@sabaki/go-board",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "description": "A Go board data type",
   "main": "./src/main.js",
   "types": "./src/main.d.ts",
