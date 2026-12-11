@@ -4,8 +4,13 @@
   "description": "A Go board data type",
   "main": "./src/main.js",
   "types": "./src/main.d.ts",
+  "files": [
+    "src"
+  ],
   "scripts": {
-    "test": "tap --allow-incomplete-coverage tests/*.test.js"
+    "test": "node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"src/**\" \"tests/*.test.js\"",
+    "format": "prettier \"**/*.{js,ts,md}\" --write",
+    "format-check": "prettier \"**/*.{js,ts,md}\" --check"
   },
   "repository": {
     "type": "git",
@@ -25,7 +30,13 @@
     "url": "https://github.com/SabakiHQ/go-board/issues"
   },
   "homepage": "https://github.com/SabakiHQ/go-board#readme",
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "bracketSpacing": false,
+    "proseWrap": "always"
+  },
   "devDependencies": {
-    "tap": "^21.7.4"
+    "prettier": "^3.10.2"
   }
 }
